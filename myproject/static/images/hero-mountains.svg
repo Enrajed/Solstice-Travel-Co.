@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Sunlit mountain valley</title>
+  <desc id="desc">Layered green mountains beneath a warm evening sky.</desc>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8ca9b4"/><stop offset=".55" stop-color="#d8b58a"/><stop offset="1" stop-color="#e7c680"/></linearGradient><linearGradient id="valley" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#314b45"/><stop offset="1" stop-color="#87926b"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#sky)"/><circle cx="1120" cy="280" r="115" fill="#f5d98e" opacity=".85"/><path d="M0 610 260 330 440 520 690 215 940 535 1160 300 1600 625V900H0Z" fill="#405650"/><path d="m0 710 320-220 180 90 330-270 260 220 210-165 300 190v345H0Z" fill="url(#valley)"/><path d="M0 775c260-90 360-35 610-98 220-56 430 12 990-87V900H0Z" fill="#a7a674" opacity=".9"/>
+</svg>

@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f4ec">
+    <meta name="description" content="Thoughtfully planned journeys for curious people. Find your next escape with Solstice Travel Co.">
+    <title>Solstice Travel Co. — Find your elsewhere</title>
+    <link rel="stylesheet" href="{% static 'react/assets/app.css' %}?v=konkan-about-1">
+    <script>
+        window.SOLSTICE_CONFIG = {
+            apiBaseUrl: "{{ api_base_url|escapejs }}",
+            googleMapsApiKey: "{{ google_maps_api_key|escapejs }}",
+            enableSeedData: {{ enable_seed_data|yesno:"true,false" }}
+        };
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="{% static 'react/assets/app.js' %}?v=about-text-2"></script>
+</body>
+</html>

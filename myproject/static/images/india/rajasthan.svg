@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="title desc">
+  <title id="title">Rajasthan fort at sunset</title>
+  <desc id="desc">A warm sandstone fort set against desert dunes.</desc>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#56636a"/><stop offset="1" stop-color="#eca965"/></linearGradient></defs>
+  <rect width="1000" height="720" fill="url(#sky)"/><circle cx="760" cy="185" r="88" fill="#ffe0a0"/><path d="M0 510c250-150 424-67 610-29 198 40 292-8 390-42v281H0Z" fill="#bb6c48"/><path d="M0 625c227-100 402-38 610 4 147 30 283-9 390-46v137H0Z" fill="#814638"/><path d="M166 505V374h84v-66h179v66h82v131Zm382 0V346h219v159Z" fill="#a8533c"/><path d="m144 376 157-131 172 131Zm344-26 170-139 188 139Z" fill="#c77649"/><path d="M208 397h33v108h-33Zm132 0h33v108h-33Zm272-30h32v138h-32Zm118 0h32v138h-32Z" fill="#f0c57c"/>
+</svg>

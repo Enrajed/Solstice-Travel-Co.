@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Warm desert landscape</title>
+  <desc id="desc">Golden desert dunes beneath a low sun.</desc>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3f4b50"/><stop offset=".55" stop-color="#bb8060"/><stop offset="1" stop-color="#efbd71"/></linearGradient><linearGradient id="dune" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d99454"/><stop offset="1" stop-color="#8b4d37"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#sky)"/><circle cx="1180" cy="300" r="125" fill="#f7d88a" opacity=".9"/><path d="M0 615c270-170 465-84 710-25 240 58 355 8 890-112v422H0Z" fill="#bb6847"/><path d="M0 690c320-205 530-54 785 20 260 75 465-56 815-155v345H0Z" fill="url(#dune)"/><path d="M0 810c240-135 480-82 750-24 330 70 570-22 850-107v221H0Z" fill="#744238" opacity=".7"/>
+</svg>

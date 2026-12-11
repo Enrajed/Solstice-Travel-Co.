@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+myenv/
+.venv/
+venv/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Django and local data
+myproject/staticfiles/
+myproject/static/react/
+myproject/node_modules/
+myproject/db.sqlite3
+*.log
+
+# Tooling
+.DS_Store
+.idea/
+.vscode/

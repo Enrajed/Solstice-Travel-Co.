@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Himalayan dawn in Ladakh</title>
+  <desc id="desc">Snowy Ladakh mountains beneath a clear golden sky.</desc>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7398b4"/><stop offset=".58" stop-color="#e6bd82"/><stop offset="1" stop-color="#f3d69d"/></linearGradient><linearGradient id="mountain" x2="1" y2="1"><stop stop-color="#5b6872"/><stop offset="1" stop-color="#283c4a"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#sky)"/><circle cx="1160" cy="235" r="118" fill="#ffe1a0" opacity=".9"/><path d="m0 600 265-320 165 220 300-370 290 405 230-260 350 325v300H0Z" fill="url(#mountain)"/><path d="m205 380 60-100 47 137 106 83-153-72Zm414-1 101-149 92 156-91-50Zm554 26 77-105 58 127-66-42Z" fill="#e8e7dc" opacity=".9"/><path d="M0 700c340-104 587-50 842-112 260-64 446-25 758-96v408H0Z" fill="#8d866f"/><path d="M825 900c15-132 73-206 135-279 45 78 85 167 97 279Z" fill="#b99968"/><path d="M734 900c73-113 160-194 225-255 56 80 92 163 112 255Z" fill="#d5b678"/><path d="m663 707 82-40 86 36-80 38Z" fill="#6c4032"/><path d="M682 702h126v64H682Z" fill="#81503a"/><path d="m671 704 72-63 79 63Z" fill="#a85d3d"/><path d="M724 690h14v35h-14Zm46 0h14v35h-14Z" fill="#f2d69b"/>
+</svg>

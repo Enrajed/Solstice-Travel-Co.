@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Amber fort country in Rajasthan</title>
+  <desc id="desc">A sandstone fort silhouette beneath a warm desert sunset.</desc>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#384a50"/><stop offset=".56" stop-color="#c47d5a"/><stop offset="1" stop-color="#f0c177"/></linearGradient><linearGradient id="sand" x2="1" y2="1"><stop stop-color="#c47a48"/><stop offset="1" stop-color="#744438"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#sky)"/><circle cx="1150" cy="285" r="132" fill="#ffe09a" opacity=".88"/><path d="M0 685c265-160 420-80 668-25 272 61 451-8 932-120v360H0Z" fill="url(#sand)"/><path d="M0 780c300-139 476-43 757 8 267 48 502-31 843-101v213H0Z" fill="#8b4f3b"/><path d="M235 610v-130h85v-74h166v74h94v-136h204v136h103v-98h171v98h115v130Z" fill="#9e533b"/><path d="m213 486 164-139 161 139Zm327-7 155-142 177 142Zm295-17 125-105 145 105Z" fill="#b96943"/><path d="M299 491h38v118h-38Zm215 0h38v118h-38Zm270 0h38v118h-38Zm208 0h38v118h-38Z" fill="#f0c67f" opacity=".85"/><path d="M0 685c265-160 420-80 668-25 272 61 451-8 932-120" fill="none" stroke="#f4d18c" stroke-width="11" opacity=".5"/>
+</svg>

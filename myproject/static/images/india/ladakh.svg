@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="title desc">
+  <title id="title">Ladakh mountain passes</title>
+  <desc id="desc">Layered Himalayan peaks and a winding mountain road.</desc>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79a3ba"/><stop offset="1" stop-color="#eac68e"/></linearGradient></defs>
+  <rect width="1000" height="720" fill="url(#sky)"/><circle cx="760" cy="150" r="75" fill="#ffe0a0"/><path d="m0 470 175-230 118 163 190-257 205 273 145-180 167 185v296H0Z" fill="#405764"/><path d="m0 565 245-147 155 83 214-164 202 148 184-83v318H0Z" fill="#707768"/><path d="M530 720c19-106 82-174 143-245 58 81 101 164 126 245Z" fill="#c6a56c"/><path d="m214 300 80 103-105-48Zm270-58 92 123-121-61Zm281 88 62 78-80-36Z" fill="#e7e9de"/>
+</svg>
