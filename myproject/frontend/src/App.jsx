@@ -323,12 +323,14 @@ function LegacyRouteMap({ stops }) {
 
 const routeCoordinates = {
     leh: [34.1526, 77.5771],
-    "nubra valley": [34.65, 77.55],
-    "pangong lake": [33.7595, 78.6674],
-    "sham valley": [34.3, 77.1],
-    hanle: [32.78, 79.0],
-    "tso moriri": [32.9, 78.3],
+    "nubra valley": [34.5758, 77.4948],
+    "pangong lake": [33.9072, 78.4573],
+    "sham valley": [34.2334, 77.1625],
+    hanle: [32.7908, 79.0002],
+    "tso moriri": [32.9681, 78.264],
     jaipur: [26.9124, 75.7873],
+    pushkar: [26.4897, 74.5511],
+    bikaner: [28.0176, 73.315],
     agra: [27.1767, 78.0081],
     delhi: [28.6139, 77.209],
     mandawa: [28.0559, 75.1495],
@@ -351,6 +353,75 @@ function coordinatesForStop(city, index) {
     const partial = Object.entries(routeCoordinates).find(([name]) => normalized.includes(name) || name.includes(normalized));
     if (partial) return partial[1];
     return [20.5937 + index * 0.1, 78.9629 + index * 0.1];
+}
+
+function distanceBetweenKm([lat1, lng1], [lat2, lng2]) {
+    const toRadians = (degrees) => (degrees * Math.PI) / 180;
+    const earthRadiusKm = 6371;
+    const dLat = toRadians(lat2 - lat1);
+    const dLng = toRadians(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2
+        + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * earthRadiusKm * Math.asin(Math.sqrt(a));
+}
+
+function computeRouteDistances(coordinates) {
+    const legDistances = coordinates.slice(0, -1).map((from, index) => (
+        Math.round(distanceBetweenKm(from, coordinates[index + 1]))
+    ));
+    const cumulativeDistances = [0];
+    legDistances.forEach((legKm) => {
+        cumulativeDistances.push(cumulativeDistances[cumulativeDistances.length - 1] + legKm);
+    });
+    return {
+        legDistances,
+        cumulativeDistances,
+        totalDistance: cumulativeDistances[cumulativeDistances.length - 1] || 0,
+    };
+}
+
+function createPopupDistanceRow(label, value) {
+    const row = document.createElement("div");
+    row.className = "route-map__popup-row";
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = label;
+    const valueStrong = document.createElement("strong");
+    valueStrong.textContent = value;
+    row.append(labelSpan, valueStrong);
+    return row;
+}
+
+function buildStopPopup({ stop, index, stops, legDistances, cumulativeDistances }) {
+    const info = document.createElement("div");
+    info.className = "route-map__popup";
+
+    const heading = document.createElement("strong");
+    heading.className = "route-map__popup-title";
+    heading.textContent = `${index + 1}. ${stop.city}`;
+
+    const detail = document.createElement("p");
+    detail.className = "route-map__popup-commute";
+    detail.textContent = stop.commute;
+
+    const distances = document.createElement("div");
+    distances.className = "route-map__popup-distances";
+
+    if (index > 0) {
+        distances.append(
+            createPopupDistanceRow(`From ${stops[index - 1].city}`, `${legDistances[index - 1]} km`),
+        );
+    }
+    if (index < stops.length - 1) {
+        distances.append(
+            createPopupDistanceRow(`To ${stops[index + 1].city}`, `${legDistances[index]} km`),
+        );
+    }
+    const totalRow = createPopupDistanceRow("Total distance travelled", `${cumulativeDistances[index]} km`);
+    totalRow.classList.add("route-map__popup-row--total");
+    distances.append(totalRow);
+
+    info.append(heading, detail, distances);
+    return info;
 }
 
 function LegacyLeafletRouteMap({ stops }) {
@@ -455,6 +526,10 @@ function loadGoogleMaps(apiKey) {
 function RouteMap({ stops }) {
     const mapElementRef = useRef(null);
     const coordinates = useMemo(() => stops.map((stop, index) => coordinatesForStop(stop.city, index)), [stops]);
+    const { legDistances, cumulativeDistances, totalDistance } = useMemo(
+        () => computeRouteDistances(coordinates),
+        [coordinates],
+    );
     const [mapStatus, setMapStatus] = useState(() => appConfig.googleMapsApiKey
         ? { state: "loading", message: "Loading Google Maps…" }
         : { state: "missing", message: "Add GOOGLE_MAPS_API_KEY to load this map." });
@@ -484,6 +559,7 @@ function RouteMap({ stops }) {
                 gestureHandling: "cooperative",
             });
             const overlays = [];
+            let activeInfoWindow = null;
             const bounds = new maps.LatLngBounds();
             const path = coordinates.map(([lat, lng]) => ({ lat, lng }));
             path.forEach((point) => bounds.extend(point));
@@ -525,15 +601,27 @@ function RouteMap({ stops }) {
                         strokeWeight: 3,
                     },
                 });
-                const info = document.createElement("div");
-                const heading = document.createElement("strong");
-                heading.textContent = stops[index].city;
-                const detail = document.createElement("span");
-                detail.textContent = stops[index].commute;
-                info.append(heading, document.createElement("br"), detail);
+                const info = buildStopPopup({
+                    stop: stops[index],
+                    index,
+                    stops,
+                    legDistances,
+                    cumulativeDistances,
+                });
                 const infoWindow = new maps.InfoWindow({ content: info });
-                marker.addListener("click", () => infoWindow.open({ map, anchor: marker }));
+                marker.addListener("click", () => {
+                    if (activeInfoWindow && activeInfoWindow !== infoWindow) activeInfoWindow.close();
+                    activeInfoWindow = infoWindow;
+                    infoWindow.open({ map, anchor: marker });
+                });
                 overlays.push(marker, infoWindow);
+            });
+
+            map.addListener("click", () => {
+                if (activeInfoWindow) {
+                    activeInfoWindow.close();
+                    activeInfoWindow = null;
+                }
             });
 
             map.fitBounds(bounds, 40);
@@ -553,13 +641,13 @@ function RouteMap({ stops }) {
             cancelled = true;
             cleanupMap();
         };
-    }, [stops, coordinates]);
+    }, [stops, coordinates, legDistances, cumulativeDistances]);
 
     return (
         <div className="route-map route-map--google" role="region" aria-label={`Google map route from ${stops[0]?.city} through ${stops.slice(1).map((stop) => stop.city).join(", ")}`}>
             <div className="route-map__canvas" ref={mapElementRef} />
             {mapStatus.state !== "ready" && <div className="route-map__status" role={mapStatus.state === "error" ? "alert" : "status"}><strong>{mapStatus.state === "missing" ? "Google Maps setup required" : "Google Maps unavailable"}</strong><span>{mapStatus.message}</span></div>}
-            <div className="route-map__legend"><span><i className="route-map__legend-dot" /> Planned route · arrows show direction</span><span>{stops.length} stops · {stops.reduce((total, stop) => total + stop.days, 0)} days</span></div>
+            <div className="route-map__legend"><span><i className="route-map__legend-dot" /> Planned route · arrows show direction</span><span>{stops.length} stops · {stops.reduce((total, stop) => total + stop.days, 0)} days · {totalDistance} km</span></div>
         </div>
     );
 }

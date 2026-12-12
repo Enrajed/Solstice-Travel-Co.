@@ -381,6 +381,14 @@ img { max-width: 100%; }
 .route-map__legend { display: flex; justify-content: space-between; gap: 15px; padding-top: 7px; color: var(--muted); font-size: 10px; }
 .route-map__legend span:first-child { display: inline-flex; align-items: center; gap: 7px; }
 .route-map__legend-dot { width: 9px; height: 9px; display: inline-block; border-radius: 50%; background: var(--ochre-deep); }
+.route-map__popup { min-width: 210px; max-width: 260px; color: var(--ink); font-family: var(--sans); font-size: 12px; line-height: 1.45; }
+.route-map__popup-title { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
+.route-map__popup-commute { margin: 4px 0 8px; color: var(--muted); font-size: 11px; }
+.route-map__popup-distances { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(53,105,76,.18); }
+.route-map__popup-row { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--muted); }
+.route-map__popup-row strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.route-map__popup-row--total { margin-top: 2px; padding-top: 4px; border-top: 1px dashed rgba(139,94,29,.28); color: #35694c; font-weight: 600; }
+.route-map__popup-row--total strong { color: #35694c; font-weight: 700; }
 .route-stop-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 18px; }
 .route-stop-list > div { display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; padding: 16px; border-top: 2px solid var(--ochre); background: #f2eadb; }
 .route-stop-list span { grid-row: span 2; color: var(--ochre-deep); font-size: 10px; font-weight: 700; }

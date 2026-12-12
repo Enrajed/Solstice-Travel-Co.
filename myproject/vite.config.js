@@ -6,6 +6,7 @@ const projectRoot = path.resolve(import.meta.dirname);
 
 export default defineConfig({
     root: path.resolve(projectRoot, "frontend"),
+    envDir: path.resolve(projectRoot, ".."),
     base: "/static/react/",
     plugins: [react()],
     server: {
