@@ -399,9 +399,10 @@ function buildStopPopup({ stop, index, stops, legDistances, cumulativeDistances 
     heading.className = "route-map__popup-title";
     heading.textContent = `${index + 1}. ${stop.city}`;
 
-    const detail = document.createElement("p");
-    detail.className = "route-map__popup-commute";
-    detail.textContent = stop.commute;
+    const description = document.createElement("p");
+    description.className = "route-map__popup-commute";
+    const dayLabel = `${stop.days} ${stop.days === 1 ? "day" : "days"}`;
+    description.textContent = `${dayLabel} · ${stop.stay}. ${stop.commute}`;
 
     const distances = document.createElement("div");
     distances.className = "route-map__popup-distances";
@@ -420,7 +421,7 @@ function buildStopPopup({ stop, index, stops, legDistances, cumulativeDistances 
     totalRow.classList.add("route-map__popup-row--total");
     distances.append(totalRow);
 
-    info.append(heading, detail, distances);
+    info.append(heading, description, distances);
     return info;
 }
 
@@ -564,33 +565,66 @@ function RouteMap({ stops }) {
             const path = coordinates.map(([lat, lng]) => ({ lat, lng }));
             path.forEach((point) => bounds.extend(point));
 
-            path.slice(0, -1).forEach((from, index) => {
-                overlays.push(new maps.Polyline({
-                    path: [from, path[index + 1]],
-                    geodesic: true,
-                    strokeColor: "#8b5e1d",
-                    strokeOpacity: 0.9,
-                    strokeWeight: 5,
-                    icons: [{
-                        icon: {
-                            path: maps.SymbolPath.FORWARD_CLOSED_ARROW,
-                            scale: 4,
-                            strokeColor: "#8b5e1d",
-                            strokeOpacity: 1,
-                            fillColor: "#8b5e1d",
-                            fillOpacity: 1,
-                        },
-                        offset: "50%",
-                    }],
+            const drawFallbackPolylines = () => {
+                path.slice(0, -1).forEach((from, index) => {
+                    overlays.push(new maps.Polyline({
+                        path: [from, path[index + 1]],
+                        geodesic: true,
+                        strokeColor: "#8b5e1d",
+                        strokeOpacity: 0.9,
+                        strokeWeight: 5,
+                        icons: [{
+                            icon: {
+                                path: maps.SymbolPath.FORWARD_CLOSED_ARROW,
+                                scale: 4,
+                                strokeColor: "#8b5e1d",
+                                strokeOpacity: 1,
+                                fillColor: "#8b5e1d",
+                                fillOpacity: 1,
+                            },
+                            offset: "50%",
+                        }],
+                        map,
+                    }));
+                });
+            };
+
+            if (path.length > 1 && maps.DirectionsService && maps.DirectionsRenderer) {
+                const directionsService = new maps.DirectionsService();
+                const directionsRenderer = new maps.DirectionsRenderer({
                     map,
-                }));
-            });
+                    suppressMarkers: true,
+                    preserveViewport: true,
+                    polylineOptions: {
+                        strokeColor: "#8b5e1d",
+                        strokeOpacity: 0.9,
+                        strokeWeight: 5,
+                    },
+                });
+                overlays.push(directionsRenderer);
+                directionsService.route({
+                    origin: path[0],
+                    destination: path[path.length - 1],
+                    waypoints: path.slice(1, -1).map((location) => ({ location, stopover: true })),
+                    travelMode: maps.TravelMode.DRIVING,
+                }, (result, status) => {
+                    if (cancelled) return;
+                    if (status === "OK" && result) {
+                        directionsRenderer.setDirections(result);
+                    } else {
+                        directionsRenderer.setMap(null);
+                        drawFallbackPolylines();
+                    }
+                });
+            } else {
+                drawFallbackPolylines();
+            }
 
             path.forEach((position, index) => {
                 const marker = new maps.Marker({
                     map,
                     position,
-                    title: stops[index].city,
+                    title: `${index + 1}. ${stops[index].city}`,
                     label: { text: String(index + 1), color: "#ffffff", fontSize: "10px", fontWeight: "700" },
                     icon: {
                         path: maps.SymbolPath.CIRCLE,
