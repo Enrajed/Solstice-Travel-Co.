@@ -10,7 +10,7 @@ Solstice Travel Co. is a Django application serving a React 19.3.1 frontend buil
 
 - Python: existing environment metadata reports 3.13.2; use a current supported Python 3.12+ installation locally.
 - Django: 6.1.4.
-- Direct dependency: `Django==6.1.4` in `myproject/requirements.txt`.
+- Direct dependencies: `Django==6.1.4` and pure-Python `PyMySQL==1.1.1` in `myproject/requirements.txt`.
 - Frontend: React 19.3.1, React DOM 19.3.1, Vite 8.4.2, and browser ES modules.
 - Node.js: Node.js 24.20.0 was used for validation; use Node.js 20.19+ or a current LTS release.
 - Package managers: pip for Django and npm for React; `package-lock.json` pins the frontend dependency tree.
@@ -120,7 +120,7 @@ Copy `.env.example` to `.env` only if your local tooling loads dotenv files. Dja
 
 ### Database connectivity
 
-The default `DB_ENGINE=sqlite` uses the local `db.sqlite3` database and works without a separate database server. To use MySQL, install the `mysqlclient` dependency from `requirements.txt`, start MySQL, create a database and user, and set these variables before running Django:
+The default `DB_ENGINE=sqlite` uses the local `db.sqlite3` database and works without a separate database server. To use MySQL, start MySQL, create a database and user, and set these variables before running Django. The project uses the pure-Python `PyMySQL` driver so Vercel does not need native MySQL build libraries:
 
 ```powershell
 $env:DB_ENGINE = "mysql"
