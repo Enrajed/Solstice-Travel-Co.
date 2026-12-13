@@ -39,7 +39,7 @@ RUNNING_DEV_SERVER = "runserver" in sys.argv
 DEBUG = env_bool("DEBUG", RUNNING_DEV_SERVER)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
-    if os.environ.get("VERCEL"):
+    if os.environ.get("VERCEL") and "collectstatic" not in sys.argv:
         raise RuntimeError("DJANGO_SECRET_KEY must be configured in Vercel environment variables.")
     SECRET_KEY = "local-development-only-key-replace-before-production-8f4b2d9c6a1e7"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,.localhost,.vercel.app")
