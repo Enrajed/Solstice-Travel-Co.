@@ -18,12 +18,26 @@ from django.contrib import admin
 from django.urls import path
 
 from myproject.views import health, home, inquiries_api, journeys_api
+from travel.auth_views import (
+    CookieTokenRefreshView,
+    DatabaseHealthView,
+    GoogleAuthView,
+    LogoutView,
+    MeView,
+    ThrottledTokenVerifyView,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
     path('home/', home, name='home'),
     path('api/health/', health, name='health'),
+    path('api/health/database/', DatabaseHealthView.as_view(), name='database-health'),
+    path('api/auth/google/', GoogleAuthView.as_view(), name='auth-google'),
+    path('api/auth/token/refresh/', CookieTokenRefreshView.as_view(), name='auth-token-refresh'),
+    path('api/auth/token/verify/', ThrottledTokenVerifyView.as_view(), name='auth-token-verify'),
+    path('api/auth/logout/', LogoutView.as_view(), name='auth-logout'),
+    path('api/auth/me/', MeView.as_view(), name='auth-me'),
     path('api/journeys/', journeys_api, name='journeys-api'),
     path('api/inquiries/', inquiries_api, name='inquiries-api'),
 ]

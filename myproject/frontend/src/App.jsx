@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { appConfig } from "./api/config.js";
-import { explorationService, inquiryService, journeyService } from "./api/services.js";
+import { authService, explorationService, inquiryService, journeyService } from "./api/services.js";
+import { demoCredentials } from "./api/seedData.js";
 
 const slides = [
     { image: "/static/images/india/hero-ladakh.jpg", label: "Himalayan dawn in Ladakh" },
@@ -220,6 +221,75 @@ function LoginPage({ onLogin, notice = "" }) {
     const [credentials, setCredentials] = useState({ email: demoCredentials[0]?.email || "", password: demoCredentials[0]?.password || "" });
     const [status, setStatus] = useState({ message: notice, state: notice ? "info" : "" });
     const [submitting, setSubmitting] = useState(false);
+    const googleButtonRef = useRef(null);
+
+    useEffect(() => {
+        if (!appConfig.googleClientId || !googleButtonRef.current) return undefined;
+        let cancelled = false;
+
+        const renderGoogleButton = () => {
+            if (cancelled || !googleButtonRef.current || !globalThis.google?.accounts?.id) return;
+            globalThis.google.accounts.id.initialize({
+                client_id: appConfig.googleClientId,
+                callback: async (googleResponse) => {
+                    if (!googleResponse?.credential) {
+                        setStatus({ message: "Google sign-in was cancelled or did not return a credential.", state: "error" });
+                        return;
+                    }
+                    setSubmitting(true);
+                    setStatus({ message: "Verifying your Google account…", state: "info" });
+                    try {
+                        const response = await authService.googleLogin(googleResponse.credential);
+                        const user = response?.user || response?.data;
+                        if (user) {
+                            try {
+                                window.sessionStorage.setItem("solstice_traveller", JSON.stringify(user));
+                            } catch {
+                                // Ignore storage errors.
+                            }
+                            onLogin(user);
+                            goTo("#/explore");
+                        }
+                    } catch (error) {
+                        setStatus({ message: error.message || "Google sign-in failed.", state: "error" });
+                    } finally {
+                        if (!cancelled) setSubmitting(false);
+                    }
+                },
+            });
+            googleButtonRef.current.innerHTML = "";
+            globalThis.google.accounts.id.renderButton(googleButtonRef.current, {
+                theme: "outline",
+                size: "large",
+                width: 320,
+                text: "continue_with",
+            });
+        };
+
+        if (globalThis.google?.accounts?.id) {
+            renderGoogleButton();
+            return () => { cancelled = true; };
+        }
+
+        const existingScript = document.querySelector("script[data-solstice-gsi]");
+        if (existingScript) {
+            existingScript.addEventListener("load", renderGoogleButton, { once: true });
+            return () => { cancelled = true; };
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+        script.dataset.solsticeGsi = "true";
+        script.addEventListener("load", renderGoogleButton, { once: true });
+        script.addEventListener("error", () => {
+            if (!cancelled) setStatus({ message: "Could not load Google Sign-In.", state: "error" });
+        }, { once: true });
+        document.head.appendChild(script);
+
+        return () => { cancelled = true; };
+    }, [onLogin]);
 
     async function submitLogin(event) {
         event.preventDefault();
@@ -245,6 +315,13 @@ function LoginPage({ onLogin, notice = "" }) {
                         <div className="form-field form-field--light"><label htmlFor="login-email">Email address</label><input id="login-email" type="email" value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} required autoComplete="email" /></div>
                         <div className="form-field form-field--light"><label htmlFor="login-password">Password</label><input id="login-password" type="password" value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} required autoComplete="current-password" /></div>
                         <button className="button-primary" type="submit" disabled={submitting}>{submitting ? "Opening your preview…" : "Explore further"}<span aria-hidden="true">&rarr;</span></button>
+                        {appConfig.googleClientId ? (
+                            <div className="google-signin-slot" ref={googleButtonRef} style={{ marginTop: "12px" }} />
+                        ) : (
+                            <p className="auth-google-hint" style={{ marginTop: "12px", fontSize: "12px", opacity: 0.8 }}>
+                                Configure <code>GOOGLE_CLIENT_ID</code> in <code>.env</code> to enable Google Sign-In.
+                            </p>
+                        )}
                         <Status message={status.message} state={status.state} />
                     </form>
                     {appConfig.enableSeedData && <div className="demo-credentials"><strong>Demo credentials</strong><p>Use either sample account while seed data is enabled.</p>{demoCredentials.map((credential) => <button type="button" key={credential.email} onClick={() => setCredentials(credential)}><span>{credential.email}</span><code>{credential.password}</code></button>)}</div>}
@@ -729,7 +806,9 @@ function Footer() {
 
 export default function App() {
     const [route, setRoute] = useState(getRoute);
-    const [traveller, setTraveller] = useState(readStoredTraveller);
+    // Always begin at the login gate on a fresh page load. The authenticated
+    // traveller remains available while the current app session is open.
+    const [traveller, setTraveller] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const [selectedDestination, setSelectedDestination] = useState("");
     const [globalError, setGlobalError] = useState("");
@@ -764,8 +843,14 @@ export default function App() {
         </div>
     );
 
-    if (route.name === "explore") return traveller ? <ExplorePage user={traveller} /> : landingPage;
-    if (route.name === "itinerary") return traveller ? <ItineraryPage user={traveller} destinationId={route.destinationId} planId={route.planId} /> : landingPage;
+    // The login screen is the entry point for every route. Once authenticated,
+    // users can continue to the existing landing page or directly to a route.
+    if (!traveller) {
+        return <LoginPage onLogin={(user) => { setTraveller(user); goTo("#/"); }} notice={route.name !== "login" ? "Sign in to continue to Solstice Travel Co." : ""} />;
+    }
+    if (route.name === "login") return <LoginPage onLogin={setTraveller} />;
+    if (route.name === "explore") return <ExplorePage user={traveller} />;
+    if (route.name === "itinerary") return <ItineraryPage user={traveller} destinationId={route.destinationId} planId={route.planId} />;
     return landingPage;
 }
 

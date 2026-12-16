@@ -36,13 +36,16 @@ def env_list(name, default=""):
 
 
 RUNNING_DEV_SERVER = "runserver" in sys.argv
-DEBUG = env_bool("DEBUG", RUNNING_DEV_SERVER)
+DEBUG = env_bool("DJANGO_DEBUG", env_bool("DEBUG", RUNNING_DEV_SERVER))
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if os.environ.get("VERCEL") and "collectstatic" not in sys.argv:
         raise RuntimeError("DJANGO_SECRET_KEY must be configured in Vercel environment variables.")
     SECRET_KEY = "local-development-only-key-replace-before-production-8f4b2d9c6a1e7"
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,.localhost,.vercel.app")
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,.localhost,.vercel.app"),
+)
 
 
 # Application definition
@@ -54,11 +57,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'corsheaders',
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'travel',
+    'myapp',
+    'home',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -104,13 +114,13 @@ if DB_ENGINE in {"mysql", "django.db.backends.mysql"}:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
-            "NAME": os.environ.get("MYSQL_DATABASE", "solstice"),
-            "USER": os.environ.get("MYSQL_USER", "solstice"),
-            "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),
-            "HOST": os.environ.get("MYSQL_HOST", "127.0.0.1"),
-            "PORT": os.environ.get("MYSQL_PORT", "3306"),
+            "NAME": os.environ.get("DB_NAME") or os.environ.get("MYSQL_DATABASE", "solstice"),
+            "USER": os.environ.get("DB_USER") or os.environ.get("MYSQL_USER", "solstice"),
+            "PASSWORD": os.environ.get("DB_PASSWORD") or os.environ.get("MYSQL_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST") or os.environ.get("MYSQL_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("DB_PORT") or os.environ.get("MYSQL_PORT", "3306"),
             "OPTIONS": mysql_options,
-            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "0")),
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
             "CONN_HEALTH_CHECKS": True,
         }
     }
@@ -165,7 +175,45 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 API_BASE_URL = os.environ.get("API_BASE_URL", "/api").rstrip("/") or "/api"
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+if GOOGLE_CLIENT_ID == "CHANGE_ME":
+    GOOGLE_CLIENT_ID = ""
 ENABLE_SEED_DATA = env_bool("ENABLE_SEED_DATA", DEBUG)
+
+from datetime import timedelta
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/minute",
+        "user": "120/minute",
+        "auth": "20/minute",
+    },
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.environ.get("JWT_ACCESS_TOKEN_LIFETIME_MINUTES", "15"))),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.environ.get("JWT_REFRESH_TOKEN_LIFETIME_DAYS", "7"))),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+CORS_ALLOWED_ORIGINS = env_list(
+    "CORS_ALLOWED_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000",
+)
+CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 

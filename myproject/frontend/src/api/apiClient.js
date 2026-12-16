@@ -6,7 +6,20 @@ function getCookie(name) {
     return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : "";
 }
 
+let inMemoryAccessToken = "";
+
+export function setAccessToken(token) {
+    inMemoryAccessToken = token || "";
+    try {
+        if (token) window.sessionStorage.setItem("solstice_access_token", token);
+        else window.sessionStorage.removeItem("solstice_access_token");
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+}
+
 function getAccessToken() {
+    if (inMemoryAccessToken) return inMemoryAccessToken;
     try {
         return window.sessionStorage.getItem("solstice_access_token") || "";
     } catch {
@@ -60,7 +73,33 @@ async function request(path, options = {}) {
             body = { data: rawBody };
         }
 
-        if (response.status === 401) window.dispatchEvent(new CustomEvent("solstice:unauthorized"));
+        if (response.status === 401 && !options._retried && !path.includes("/auth/token/refresh/") && !path.includes("/auth/google/")) {
+            try {
+                const refreshResponse = await fetch(buildUrl("/auth/token/refresh/"), {
+                    method: "POST",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                    body: JSON.stringify({}),
+                    credentials: "include",
+                });
+                if (refreshResponse.ok) {
+                    const refreshBody = await refreshResponse.json();
+                    if (refreshBody?.access) {
+                        setAccessToken(refreshBody.access);
+                        return request(path, { ...options, _retried: true });
+                    }
+                }
+            } catch {
+                // Fall through to unauthorized handling.
+            }
+            setAccessToken("");
+            window.dispatchEvent(new CustomEvent("solstice:unauthorized"));
+        } else if (response.status === 401) {
+            window.dispatchEvent(new CustomEvent("solstice:unauthorized"));
+        }
         if (!response.ok) {
             throw new ApiError(body?.error || `Request failed with status ${response.status}.`, {
                 status: response.status,

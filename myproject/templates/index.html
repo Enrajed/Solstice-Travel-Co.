@@ -12,12 +12,13 @@
         window.SOLSTICE_CONFIG = {
             apiBaseUrl: "{{ api_base_url|escapejs }}",
             googleMapsApiKey: "{{ google_maps_api_key|escapejs }}",
+            googleClientId: "{{ google_client_id|escapejs }}",
             enableSeedData: {{ enable_seed_data|yesno:"true,false" }}
         };
     </script>
 </head>
 <body>
     <div id="root"></div>
-    <script type="module" src="{% static 'react/assets/app.js' %}?v=popup-dist-4"></script>
+    <script type="module" src="{% static 'react/assets/app.js' %}?v=login-gate-1"></script>
 </body>
 </html>

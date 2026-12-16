@@ -1,4 +1,4 @@
-import { apiClient } from "./apiClient.js";
+import { apiClient, setAccessToken } from "./apiClient.js";
 import { appConfig } from "./config.js";
 import { destinationPlans, findDestination, findPlan } from "./planData.js";
 import { seedStore } from "./seedData.js";
@@ -33,6 +33,26 @@ export const authService = {
     async login(credentials) {
         if (appConfig.enableSeedData) return seedStore.authenticate(credentials);
         return apiClient.post("/auth/login/", credentials);
+    },
+    async googleLogin(idToken) {
+        const response = await apiClient.post("/auth/google/", { id_token: idToken }, { credentials: "include" });
+        if (response?.access) setAccessToken(response.access);
+        return response;
+    },
+    async refresh() {
+        const response = await apiClient.post("/auth/token/refresh/", {}, { credentials: "include" });
+        if (response?.access) setAccessToken(response.access);
+        return response;
+    },
+    async logout() {
+        try {
+            return await apiClient.post("/auth/logout/", {}, { credentials: "include" });
+        } finally {
+            setAccessToken("");
+        }
+    },
+    async me() {
+        return apiClient.get("/auth/me/");
     },
 };
 

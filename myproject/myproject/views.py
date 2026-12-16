@@ -17,6 +17,7 @@ def home(request):
         {
             "api_base_url": settings.API_BASE_URL,
             "google_maps_api_key": settings.GOOGLE_MAPS_API_KEY,
+            "google_client_id": settings.GOOGLE_CLIENT_ID,
             "enable_seed_data": settings.ENABLE_SEED_DATA,
         },
     )

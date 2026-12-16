@@ -1,2 +1,7 @@
-Django==6.1.4
+Django==5.2.11
 PyMySQL==1.1.1
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+google-auth==2.63.6
+django-cors-headers==4.9.0
+requests>=2.32.0
